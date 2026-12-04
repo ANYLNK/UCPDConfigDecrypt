@@ -2,8 +2,6 @@
 
 Extract the configs of Windows "User Choice Protection Driver" (`UCPD.sys`) 
 
-(For example, the trusted third-party whitelist - i.e. which processes / signers are allowed to change the default browser (`UserChoice`).)
-
 ---
 
 ## Files
@@ -56,7 +54,7 @@ Optional arguments:
 ## Sample output
 
 ```
-========== UCPD trusted whitelist ==========
+========== UCPD configuration extracted ==========
 
 [path prefix] (type=0x3ea) matched by install directory (e.g. \kingsoft\)
   \safemon\          # 360 Safeguard
@@ -106,4 +104,3 @@ HKLM\SYSTEM\CurrentControlSet\Services\UCPD\DR  (value "0000", base64)
 
 1. **Function / IAT addresses** (`DECRYPT_FUNC`, `BCRYPT_IAT`) come from static analysis of **UCPD.sys 4.9.0.720417**. If the driver version differs, re-verify these constants with IDA — otherwise decryption will fail or crash.
 2. Reading the `UCPD\DR` registry key may requires **administrator privileges**; without them use `--offline` (requires an existing `DR_0000.bin`).
-3. The path prefixes / file names / cert subjects form an **allowlist** (deny by default, allow listed entries); see `ucpd-analysis.md` §7 for the evidence.
