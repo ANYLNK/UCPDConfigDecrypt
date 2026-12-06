@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""UCPD.sys whitelist extractor: registry base64 -> decode -> Unicorn decrypt -> TLV parse.
+"""UCPD.sys config extractor: registry base64 -> decode -> Unicorn decrypt -> TLV parse.
 
 Usage: python ucpd_analyze.py [--offline|--decode-only|--dump|--strings]
 See README.md / README.en.md for details.
@@ -263,7 +263,7 @@ def parse_tlv_entries(blob):
     return entries
 
 
-def parse_whitelist(decrypted):
+def parse_config(decrypted):
     """Return {type: [str]} from the decrypted config."""
     groups = {}
     top = parse_tlv_entries(decrypted)
@@ -289,9 +289,9 @@ def dump_hex(blob):
         print('%04x  %-47s  %s' % (i, hexs, asc))
 
 
-def print_whitelist(groups):
+def print_config(groups):
     if not groups:
-        print('(no whitelist groups parsed)')
+        print('(no config groups parsed)')
         return
     for typ in sorted(groups):
         label, desc = GROUP_INFO.get(typ, ('unknown 0x%x' % typ, ''))
@@ -315,7 +315,7 @@ def extract_strings(path, minlen=4):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='UCPD.sys whitelist extractor')
+    ap = argparse.ArgumentParser(description='UCPD.sys config extractor')
     ap.add_argument('--offline', action='store_true', help='use local DR_0000.bin instead of the registry')
     ap.add_argument('--decode-only', action='store_true', help='base64-decode only, skip decryption')
     ap.add_argument('--dump', action='store_true', help='hex-dump the .rdata section only')
@@ -358,7 +358,7 @@ def main():
         return
 
     if args.decode_only:
-        print('\ndecoded (not decrypted). drop --decode-only to decrypt and parse the whitelist.')
+        print('\ndecoded (not decrypted). drop --decode-only to decrypt and parse the config.')
         return
 
     print('decrypting (Unicorn emulation of sub_%x)...' % DECRYPT_FUNC)
@@ -367,9 +367,9 @@ def main():
         f.write(plain)
     print('decrypted: %d bytes -> %s' % (len(plain), dec_bin))
 
-    groups = parse_whitelist(plain)
-    print('\n========== UCPD trusted whitelist ==========')
-    print_whitelist(groups)
+    groups = parse_config(plain)
+    print('\n========== UCPD config extractor ==========')
+    print_config(groups)
 
 
 if __name__ == '__main__':
